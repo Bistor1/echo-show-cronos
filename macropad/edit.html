@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Pad</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #141414; color: #eee; font: 16px/1.4 system-ui, sans-serif; }
+  header { padding: 18px 20px 12px; border-bottom: 1px solid #2a2a2a; }
+  h1 { margin: 0; font-size: 22px; }
+  header p { margin: 6px 0 0; color: #aaa; max-width: 720px; }
+  main { display: grid; grid-template-columns: 1fr 320px; gap: 24px; padding: 20px; align-items: start; }
+  h2 { margin: 18px 0 8px; font-size: 13px; color: #aaa; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; }
+  .pages, .sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pages button, .sizes button, .ghost, #save { border: 0; border-radius: 10px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  .pages button, .sizes button, .ghost { background: #2a2a2a; color: #eee; }
+  .pages button.on, .sizes button.on { background: #1db954; color: #06210f; }
+  #save { background: #1db954; color: #06210f; }
+  .look { display: grid; gap: 8px; margin-top: 8px; padding: 12px; background: #101010; border-radius: 16px; min-height: 180px; }
+  .look button { border: 2px solid transparent; border-radius: 14px; background: #242424; color: inherit; font: inherit; font-weight: 700; min-height: 52px; cursor: pointer; }
+  .look button.on { border-color: #1db954; }
+  label { display: block; color: #aaa; font-size: 13px; margin: 14px 0 6px; }
+  input, select { width: 100%; background: #1d1d1d; color: inherit; border: 1px solid #333; border-radius: 10px; padding: 10px 12px; font: inherit; }
+  .card { background: #1b1b1b; border-radius: 16px; padding: 14px; }
+  .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  #status { color: #8d8; min-height: 1.3em; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Echo Pad</h1>
+  <p>This is the pad on the Echo Show. Pick a page, tap a button, change its name or what it does, then save. The Show updates by itself.</p>
+</header>
+<main>
+  <section>
+    <h2>Pages</h2>
+    <div class="pages" id="pages"></div>
+    <div class="row">
+      <button class="ghost" id="add-page" type="button">Add a page</button>
+      <button class="ghost" id="del-page" type="button">Delete this page</button>
+    </div>
+    <label>Page name <input id="pname" maxlength="20"></label>
+    <label>Buttons in one row
+      <select id="columns">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+      </select>
+    </label>
+    <h2>This page</h2>
+    <div class="look" id="look"></div>
+    <div class="row">
+      <button class="ghost" id="add" type="button">Add a button</button>
+      <button class="ghost" id="remove" type="button">Remove the selected button</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Selected button</h2>
+    <p id="empty">Tap a button on the left.</p>
+    <div id="fields" hidden>
+      <label>Name <input id="label" maxlength="24"></label>
+      <label>What it does <select id="action"></select></label>
+      <label>Icon <select id="icon"></select></label>
+      <label id="cmd-label" hidden>Command <input id="cmd"></label>
+      <label>How wide</label>
+      <div class="sizes" id="wide"></div>
+      <label>How tall</label>
+      <div class="sizes" id="tall"></div>
+      <div class="row">
+        <button class="ghost" id="up" type="button">Move left</button>
+        <button class="ghost" id="down" type="button">Move right</button>
+      </div>
+    </div>
+    <div class="row"><button id="save" type="button">Save to the Show</button></div>
+    <p id="status"></p>
+  </section>
+</main>
+<script>
+const PC = "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh ";
+const ICONS = ["", "vol-down", "vol-up", "mute", "unmute", "mic-off", "mic", "music", "chat", "globe", "folder", "game", "spark", "play", "prev", "next", "heart", "shuffle", "repeat", "window"];
+const ICON_FOR = {
+  "play-pause": "play", "previous": "prev", "next": "next", "like": "heart",
+  "volume-down": "vol-down", "volume-up": "vol-up", "mute": "mute",
+  "shuffle": "shuffle", "repeat": "repeat", "show": "window",
+  "vol-down": "vol-down", "vol-up": "vol-up", "mic-mute": "mic-off", "mic-unmute": "mic",
+  "spotifast": "music", "helium": "globe", "org.kde.dolphin": "folder", "horizon": "game",
+  "hermes": "spark", "com.discordapp.Discord": "chat"
+};
+const ACTIONS = [
+  ["Play or pause", "spotifast", "play-pause"],
+  ["Previous song", "spotifast", "previous"],
+  ["Next song", "spotifast", "next"],
+  ["Like this song", "spotifast", "like"],
+  ["Spotify volume down", "spotifast", "volume-down"],
+  ["Spotify volume up", "spotifast", "volume-up"],
+  ["Spotify mute", "spotifast", "mute"],
+  ["Shuffle", "spotifast", "shuffle"],
+  ["Repeat", "spotifast", "repeat"],
+  ["Show Spotifast", "spotifast", "show"],
+  ["Mute the computer", "command", PC + "mute"],
+  ["Unmute the computer", "command", PC + "unmute"],
+  ["Computer volume down", "command", PC + "vol-down"],
+  ["Computer volume up", "command", PC + "vol-up"],
+  ["Mute the microphone", "command", PC + "mic-mute"],
+  ["Unmute the microphone", "command", PC + "mic-unmute"],
+  ["Open Spotifast", "command", PC + "launch spotifast"],
+  ["Open Discord", "command", PC + "launch com.discordapp.Discord"],
+  ["Open Helium", "command", PC + "launch helium"],
+  ["Open Files", "command", PC + "launch org.kde.dolphin"],
+  ["Open Horizon", "command", PC + "launch horizon"],
+  ["Open Hermes", "command", PC + "launch hermes"],
+  ["A command I type", "command", ""]
+];
+let pad = {title: "Spotifast", pages: []};
+let page = 0;
+let sel = 0;
+
+function cur() { return pad.pages[page]; }
+function cols() { return Math.min(6, Math.max(2, Number(cur().columns) || 4)); }
+function actionIndex(b) {
+  const hit = ACTIONS.findIndex((a) => a[1] === "spotifast" ? b.kind !== "command" && b.op === a[2] : b.kind === "command" && b.cmd === a[2] && a[2]);
+  return hit >= 0 ? hit : ACTIONS.length - 1;
+}
+function applyAction(b, index) {
+  const a = ACTIONS[index];
+  b.kind = a[1];
+  if (a[1] === "spotifast") { b.op = a[2]; delete b.cmd; }
+  else { delete b.op; if (a[2]) b.cmd = a[2]; else b.cmd = b.cmd || ""; }
+  if (!b.icon) {
+    const key = a[1] === "spotifast" ? a[2] : (a[2] || "").split(" ").pop();
+    const guessed = ICON_FOR[a[2]] || ICON_FOR[key] || (key === "mic-mute" ? "mic-off" : key === "mic-unmute" ? "mic" : "");
+    if (guessed) b.icon = guessed;
+  }
+}
+function render() {
+  if (!pad.pages.length) return;
+  if (page >= pad.pages.length) page = 0;
+  const p = cur();
+  if (sel >= p.buttons.length) sel = Math.max(0, p.buttons.length - 1);
+  document.getElementById("pname").value = p.name || "";
+  document.getElementById("columns").value = String(cols());
+  document.getElementById("del-page").disabled = pad.pages.length < 2;
+  const pages = document.getElementById("pages");
+  pages.replaceChildren();
+  pad.pages.forEach((pg, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = pg.name || ("Page " + (i + 1));
+    b.classList.toggle("on", i === page);
+    b.onclick = () => { page = i; sel = 0; render(); };
+    pages.appendChild(b);
+  });
+  const look = document.getElementById("look");
+  look.style.gridTemplateColumns = "repeat(" + cols() + ", 1fr)";
+  look.replaceChildren();
+  p.buttons.forEach((b, i) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = (b.icon ? b.icon + "  " : "") + (b.label || "Button");
+    el.classList.toggle("on", i === sel);
+    el.style.gridColumn = "span " + Math.min(cols(), b.w || 1);
+    el.style.gridRow = "span " + (b.h || 1);
+    el.onclick = () => { sel = i; render(); };
+    look.appendChild(el);
+  });
+  const fields = document.getElementById("fields");
+  const empty = document.getElementById("empty");
+  const b = p.buttons[sel];
+  fields.hidden = !b;
+  empty.hidden = !!b;
+  if (!b) return;
+  document.getElementById("label").value = b.label || "";
+  const action = document.getElementById("action");
+  action.replaceChildren();
+  ACTIONS.forEach((a, i) => {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = a[0];
+    action.appendChild(o);
+  });
+  action.value = String(actionIndex(b));
+  const custom = actionIndex(b) === ACTIONS.length - 1;
+  document.getElementById("cmd-label").hidden = !custom;
+  document.getElementById("cmd").value = b.cmd || "";
+  const icon = document.getElementById("icon");
+  icon.replaceChildren();
+  ICONS.forEach((name) => {
+    const o = document.createElement("option");
+    o.value = name;
+    o.textContent = name || "None";
+    icon.appendChild(o);
+  });
+  icon.value = ICONS.includes(b.icon) ? b.icon : "";
+  for (const [id, key] of [["wide", "w"], ["tall", "h"]]) {
+    const box = document.getElementById(id);
+    box.replaceChildren();
+    for (let n = 1; n <= 3; n++) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = n + (n === 1 ? " square" : " squares");
+      chip.disabled = key === "w" && n > cols();
+      chip.classList.toggle("on", (b[key] || 1) === n);
+      chip.onclick = () => { b[key] = n; render(); };
+      box.appendChild(chip);
+    }
+  }
+}
+document.getElementById("pname").oninput = (e) => { cur().name = e.target.value; };
+document.getElementById("columns").onchange = (e) => { cur().columns = Number(e.target.value); render(); };
+document.getElementById("label").oninput = (e) => {
+  cur().buttons[sel].label = e.target.value;
+  const on = document.querySelector("#look button.on");
+  if (on) on.textContent = e.target.value || "Button";
+};
+document.getElementById("action").onchange = (e) => { applyAction(cur().buttons[sel], Number(e.target.value)); render(); };
+document.getElementById("icon").onchange = (e) => {
+  const b = cur().buttons[sel];
+  if (e.target.value) b.icon = e.target.value;
+  else delete b.icon;
+  render();
+};
+document.getElementById("cmd").oninput = (e) => { cur().buttons[sel].cmd = e.target.value; cur().buttons[sel].kind = "command"; };
+document.getElementById("add").onclick = () => {
+  cur().buttons.push({id: "btn-" + Date.now(), label: "New", kind: "spotifast", op: "play-pause", w: 1, h: 1});
+  sel = cur().buttons.length - 1;
+  render();
+};
+document.getElementById("remove").onclick = () => {
+  if (!cur().buttons.length) return;
+  cur().buttons.splice(sel, 1);
+  sel = Math.max(0, sel - 1);
+  render();
+};
+document.getElementById("up").onclick = () => {
+  const buttons = cur().buttons;
+  if (sel < 1) return;
+  buttons.splice(sel - 1, 0, buttons.splice(sel, 1)[0]);
+  sel -= 1;
+  render();
+};
+document.getElementById("down").onclick = () => {
+  const buttons = cur().buttons;
+  if (sel >= buttons.length - 1) return;
+  buttons.splice(sel + 1, 0, buttons.splice(sel, 1)[0]);
+  sel += 1;
+  render();
+};
+document.getElementById("add-page").onclick = () => {
+  if (pad.pages.length >= 8) return;
+  pad.pages.push({id: "page-" + Date.now(), name: "Page " + (pad.pages.length + 1), columns: 4, buttons: []});
+  page = pad.pages.length - 1;
+  sel = 0;
+  render();
+};
+document.getElementById("del-page").onclick = () => {
+  if (pad.pages.length < 2) return;
+  pad.pages.splice(page, 1);
+  page = Math.max(0, page - 1);
+  sel = 0;
+  render();
+};
+document.getElementById("save").onclick = async () => {
+  const status = document.getElementById("status");
+  const seen = new Set();
+  const pseen = new Set();
+  for (const p of pad.pages) {
+    p.name = (p.name || "").trim().slice(0, 20) || "Page";
+    if (!p.id || pseen.has(p.id)) p.id = "page-" + Math.random().toString(16).slice(2, 8);
+    pseen.add(p.id);
+    p.columns = Math.min(6, Math.max(2, Number(p.columns) || 4));
+    for (const b of p.buttons) {
+      b.label = (b.label || "").trim();
+      if (!b.label) { status.textContent = "Every button needs a name."; return; }
+      if (!b.id || seen.has(b.id)) b.id = "btn-" + Math.random().toString(16).slice(2, 8);
+      seen.add(b.id);
+      b.w = Math.min(3, Math.max(1, Number(b.w) || 1));
+      b.h = Math.min(3, Math.max(1, Number(b.h) || 1));
+    }
+  }
+  const r = await fetch("/api/pad", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(pad)});
+  const body = await r.json().catch(() => ({}));
+  status.textContent = r.ok ? "Saved. Look at the Show." : (body.error || "Save failed");
+  if (r.ok) { pad = body; render(); }
+};
+fetch("/api/pad", {cache: "no-store"}).then(r => r.json()).then((p) => {
+  if (!p.pages) p = {title: p.title, pages: [{id: "main", name: "Main", columns: p.columns || 4, buttons: p.buttons || []}]};
+  pad = p;
+  render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Firmware and unlock images stay on this machine.
+# GitHub rejects files over 100 MB, and these are not source.
+*.bin
+*.zip
+*.img
+*.apk
+amonet/bin/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets. Never commit tokens, keys, or credential dumps.
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*secret*
+*token*

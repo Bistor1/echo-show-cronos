@@ -1,0 +1,2 @@
+# Echo Show 5 2nd gen, Lineage with ADB. Starts the pad when this unit is plugged in.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1949", ATTR{idProduct}=="0332", ATTR{serial}=="G091MK08227501W2", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}="echo-macropad.service echo-macropad-attach.service"

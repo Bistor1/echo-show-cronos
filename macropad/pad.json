@@ -1,0 +1,173 @@
+{
+  "title": "Spotifast",
+  "pages": [
+    {
+      "id": "play",
+      "name": "Spotify",
+      "columns": 4,
+      "buttons": [
+        {
+          "id": "play",
+          "label": "Play",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "play-pause"
+        },
+        {
+          "id": "prev",
+          "label": "Prev",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "previous"
+        },
+        {
+          "id": "next",
+          "label": "Next",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "next"
+        },
+        {
+          "id": "like",
+          "label": "Like",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "like"
+        },
+        {
+          "id": "vol-down",
+          "label": "Vol \u2212",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "volume-down"
+        },
+        {
+          "id": "vol-up",
+          "label": "Vol +",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "volume-up"
+        },
+        {
+          "id": "shuffle",
+          "label": "Shuffle",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "shuffle"
+        },
+        {
+          "id": "repeat",
+          "label": "Repeat",
+          "kind": "spotifast",
+          "w": 1,
+          "h": 1,
+          "op": "repeat"
+        }
+      ]
+    },
+    {
+      "id": "pc",
+      "name": "PC",
+      "columns": 4,
+      "buttons": [
+        {
+          "id": "pc-vol-down",
+          "label": "Vol \u2212",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "vol-down",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh vol-down"
+        },
+        {
+          "id": "pc-vol-up",
+          "label": "Vol +",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "vol-up",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh vol-up"
+        },
+        {
+          "id": "pc-mic-mute",
+          "label": "Mic mute",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "mic-off",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh mic-mute"
+        },
+        {
+          "id": "pc-mic-unmute",
+          "label": "Mic on",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "mic",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh mic-unmute"
+        },
+        {
+          "id": "pc-spotifast",
+          "label": "Spotifast",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "music",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch spotifast"
+        },
+        {
+          "id": "pc-discord",
+          "label": "Discord",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "chat",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch com.discordapp.Discord"
+        },
+        {
+          "id": "pc-helium",
+          "label": "Helium",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "globe",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch helium"
+        },
+        {
+          "id": "pc-files",
+          "label": "Dolphin",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "folder",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch org.kde.dolphin"
+        },
+        {
+          "id": "pc-horizon",
+          "label": "Horizon",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "game",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch horizon"
+        },
+        {
+          "id": "pc-hermes",
+          "label": "Hermes",
+          "kind": "command",
+          "w": 1,
+          "h": 1,
+          "icon": "spark",
+          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch hermes"
+        }
+      ]
+    }
+  ]
+}

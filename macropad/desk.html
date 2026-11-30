@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spotifast</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #101010; color: #f4f4f4;
+    font: 600 18px/1.15 system-ui, sans-serif; overflow: hidden; touch-action: pan-y; }
+  body { display: flex; flex-direction: column; padding: 8px; gap: 6px; }
+  .now { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
+  .side { display: flex; flex-direction: column; gap: 6px; }
+  .art { width: 64px; height: 64px; border-radius: 8px; background: #242424 center/cover no-repeat; }
+  .mini { min-height: 28px; border-radius: 8px; background: #1a1a1a; color: #1db954;
+    font-size: 10px; padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { min-width: 0; }
+  .title { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { margin-top: 2px; color: #a3a3a3; font-size: 13px; font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seek { position: relative; height: 36px; margin-top: 4px; touch-action: none; cursor: pointer; }
+  .seek .track { position: absolute; left: 0; right: 0; top: 15px; height: 8px; border-radius: 8px; background: #2c2c2c; }
+  .seek .track > i { display: block; height: 100%; width: 0; background: #1db954; border-radius: 8px; }
+  .seek.drag .track > i { background: #fff; }
+  .time { display: flex; justify-content: space-between; align-items: center; color: #777; font-size: 11px; font-weight: 500; }
+  .time button { background: transparent; color: #1db954; font-size: 13px; padding: 0; min-height: 0; }
+  .line { margin-top: 2px; color: #ddd; font-size: 14px; font-weight: 600; min-height: 18px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  nav { display: flex; gap: 6px; }
+  nav button, .back { flex: 1; min-height: 32px; border-radius: 999px; background: #1a1a1a;
+    color: #aaa; font-size: 13px; }
+  nav button.on, .back { background: #1db954; color: #06210f; }
+  nav:empty, nav.solo, body.words nav { display: none; }
+  main { flex: 1; display: grid; gap: 8px; min-height: 0; grid-auto-rows: 1fr; grid-auto-flow: dense; }
+  body.words main { display: none; }
+  main button, .lyrics button, .time button, .back { border: 0; font: inherit; }
+  main button { border-radius: 14px; background: #242424; color: inherit; min-height: 0; font-size: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  main button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; }
+  main button.big { font-size: 22px; }
+  main button:active { background: #f2f2f2; color: #111; }
+  main button.on { background: #1db954; color: #06210f; }
+  main button.bad { background: #6b2a2a; }
+  .lyrics { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 6px; }
+  .lyrics .bar { display: flex; gap: 6px; }
+  .lyrics .bar .back { flex: 1; }
+  body.words .lyrics { display: flex; }
+  .lyrics .sheet { flex: 1; overflow: auto; min-height: 0; padding: 4px 8px 12px; }
+  .lyrics p { margin: 0 0 10px; color: #777; font-size: 16px; font-weight: 600; }
+  .lyrics p.on { color: #fff; font-size: 20px; }
+  .lyrics p.plain { color: #ccc; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <section class="now">
+    <div class="side">
+      <div class="art" id="art"></div>
+      <button type="button" id="lyrics-open" class="mini">Lyrics</button>
+    </div>
+    <div class="meta">
+      <div class="title" id="title">Spotifast</div>
+      <div class="sub" id="sub"></div>
+      <div class="seek" id="seek"><div class="track"><i id="fill"></i></div></div>
+      <div class="time"><span id="time"></span></div>
+      <div class="line" id="line"></div>
+    </div>
+  </section>
+  <nav id="pages"></nav>
+  <main id="grid"></main>
+  <section class="lyrics" id="lyrics">
+    <div class="bar">
+      <button class="back" type="button" id="lyrics-close">Back</button>
+      <button class="back" type="button" id="lyrics-follow">Follow</button>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+<script>
+const grid = document.getElementById("grid");
+const tabs = document.getElementById("pages");
+const seek = document.getElementById("seek");
+const fill = document.getElementById("fill");
+let pad = {pages: []};
+let page = 0;
+let now = null;
+let nowAt = 0;
+let dragging = false;
+let dragMs = 0;
+let lyrics = null;
+let lyricsFor = "";
+let follow = true;
+let followedAt = "";
+
+function clock(ms) {
+  if (!ms || ms < 0) return "0:00";
+  const s = Math.floor(ms / 1000);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function current() {
+  return (pad.pages || [])[page] || {columns: 4, buttons: []};
+}
+function position() {
+  if (dragging) return dragMs;
+  if (!now || !now.ok) return 0;
+  let pos = now.position_ms || 0;
+  if (now.state === "playing") pos += performance.now() - nowAt;
+  return pos;
+}
+const ICONS = {
+  "vol-down": ["M11 5 6 9H3v6h3l5 4V5z", "M15.5 9.5a3.5 3.5 0 0 1 0 5"],
+  "vol-up": ["M11 5 6 9H3v6h3l5 4V5z", "M16 8a5 5 0 0 1 0 8", "M19 5a8 8 0 0 1 0 14"],
+  "mute": ["M11 5 6 9H3v6h3l5 4V5z", "M16 10l5 5", "M21 10l-5 5"],
+  "unmute": ["M11 5 6 9H3v6h3l5 4V5z", "M16 8a5 5 0 0 1 0 8"],
+  "mic": ["M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z", "M5 11a7 7 0 0 0 14 0", "M12 18v3"],
+  "mic-off": ["M9 5a3 3 0 0 1 6 0v5", "M5 11a7 7 0 0 0 11 5", "M12 18v3", "M4 4l16 16"],
+  "music": ["M9 18V6l12-2v12", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
+  "chat": ["M5 6h14v9H8l-3 3V6z"],
+  "globe": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M3 12h18", "M12 3c2.5 3 2.5 15 0 18", "M12 3c-2.5 3-2.5 15 0 18"],
+  "folder": ["M3 7h6l2 2h10v9H3V7z"],
+  "game": ["M6 10h12a4 4 0 0 1 4 4v1a3 3 0 0 1-3 3h-1l-2-2H8l-2 2H5a3 3 0 0 1-3-3v-1a4 4 0 0 1 4-4z", "M8 14v3", "M6.5 15.5h3"],
+  "spark": ["M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3z"],
+  "play": ["M8 5v14l11-7L8 5z"],
+  "prev": ["M6 6v12", "M18 6 8 12l10 6V6z"],
+  "next": ["M18 6v12", "M6 6l10 6-10 6V6z"],
+  "heart": ["M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"],
+  "shuffle": ["M4 7h3l10 10h3", "M14 7h6v4", "M4 17h3l4-4"],
+  "repeat": ["M17 2l3 3-3 3", "M4 12a6 6 0 0 1 6-6h10", "M7 22l-3-3 3-3", "M20 12a6 6 0 0 1-6 6H4"],
+  "window": ["M4 5h16v14H4V5z", "M4 9h16"]
+};
+function iconSvg(name) {
+  const paths = ICONS[name];
+  if (!paths) return null;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  paths.forEach((d) => {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+  });
+  return svg;
+}
+function labelFor(b) {
+  if (!now || !now.ok) return b.label;
+  if (b.op === "play-pause") return now.state === "playing" ? "Pause" : "Play";
+  if (b.op === "shuffle") return now.shuffle ? "Shuffle on" : "Shuffle";
+  if (b.op === "repeat") return now.repeat && now.repeat !== "off" ? "Repeat " + now.repeat : "Repeat";
+  if (b.op === "like") return now.saved ? "Liked" : "Like";
+  return b.label;
+}
+function fillButton(el, b) {
+  el.replaceChildren();
+  const icon = iconSvg(b.icon);
+  if (icon) el.appendChild(icon);
+  const cap = document.createElement("span");
+  cap.textContent = labelFor(b);
+  el.appendChild(cap);
+}
+function lit(b) {
+  return !!(now && now.ok && ((b.op === "shuffle" && now.shuffle) || (b.op === "like" && now.saved) || (b.op === "repeat" && now.repeat && now.repeat !== "off")));
+}
+function activeLine(ms) {
+  const lines = (lyrics && lyrics.lines) || [];
+  if (!lines.length) return null;
+  const src = lyrics.source_ms || 0;
+  const dur = now && now.duration_ms || 0;
+  const scale = src > 1000 && dur > 1000 ? dur / src : 1;
+  let hit = null;
+  for (const line of lines) if (line.at_ms * scale <= ms + 300) hit = line;
+  if (!hit) return null;
+  const at = hit.at_ms * scale;
+  const later = lines.find((line) => line.at_ms * scale > at + 200);
+  const until = later ? later.at_ms * scale : at + 9000;
+  if (ms > until + 1200) return null;
+  return hit;
+}
+function paintLyrics() {
+  const line = document.getElementById("line");
+  const hit = activeLine(position());
+  line.textContent = hit ? hit.text : "";
+  document.getElementById("lyrics-open").textContent = hit ? hit.text : "Lyrics";
+  if (!document.body.classList.contains("words")) return;
+  const sheet = document.getElementById("sheet");
+  const nodes = sheet.querySelectorAll("p[data-at]");
+  let current = null;
+  nodes.forEach((el) => {
+    const on = hit && el.getAttribute("data-at") === String(hit.at_ms);
+    el.classList.toggle("on", on);
+    if (on) current = el;
+  });
+  if (follow && current) {
+    const id = current.getAttribute("data-at");
+    if (id !== followedAt) {
+      followedAt = id;
+      const top = current.offsetTop - sheet.clientHeight / 2 + current.offsetHeight / 2;
+      sheet.scrollTop = Math.max(0, top);
+    }
+  }
+}
+function paintNow() {
+  const title = document.getElementById("title");
+  const sub = document.getElementById("sub");
+  const art = document.getElementById("art");
+  const time = document.getElementById("time");
+  if (!now || !now.ok) {
+    title.textContent = now && now.title ? now.title : "Spotifast isn't running";
+    sub.textContent = "Open Spotifast on this PC";
+    art.style.backgroundImage = "";
+    if (!dragging) fill.style.width = "0";
+    time.textContent = "";
+    document.getElementById("line").textContent = "";
+    return;
+  }
+  title.textContent = now.title || "Nothing playing";
+  sub.textContent = [now.artists, now.album].filter(Boolean).join(" · ");
+  art.style.backgroundImage = now.art ? "url(" + now.art + ")" : "";
+  const pos = position();
+  const dur = now.duration_ms || 0;
+  fill.style.width = dur ? Math.min(100, (pos / dur) * 100) + "%" : "0";
+  time.textContent = clock(pos) + " / " + clock(dur);
+  paintLyrics();
+}
+function paintButtons() {
+  const cur = current();
+  grid.style.gridTemplateColumns = "repeat(" + (cur.columns || 4) + ", 1fr)";
+  grid.replaceChildren();
+  tabs.replaceChildren();
+  tabs.classList.toggle("solo", (pad.pages || []).length < 2);
+  (pad.pages || []).forEach((p, i) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.textContent = p.name || ("Page " + (i + 1));
+    tab.classList.toggle("on", i === page);
+    tab.onclick = () => { page = i; paintButtons(); };
+    tabs.appendChild(tab);
+  });
+  for (const b of cur.buttons) {
+    const el = document.createElement("button");
+    const w = Math.min(cur.columns || 4, b.w || 1);
+    const h = b.h || 1;
+    el.style.gridColumn = "span " + w;
+    el.style.gridRow = "span " + h;
+    el.classList.toggle("big", w > 1 || h > 1);
+    fillButton(el, b);
+    el.classList.toggle("on", lit(b));
+    el.onclick = async () => {
+      el.classList.add("on");
+      try {
+        const r = await fetch("/press/" + encodeURIComponent(b.id), {method: "POST"});
+        if (!r.ok) el.classList.add("bad");
+      } catch (e) {
+        el.classList.add("bad");
+      }
+      setTimeout(() => { el.classList.remove("on", "bad"); paintButtons(); }, 160);
+      refreshNow();
+    };
+    grid.appendChild(el);
+  }
+}
+function showLyrics(open) {
+  document.body.classList.toggle("words", open);
+  if (open) { followedAt = ""; renderSheet(); }
+}
+function renderSheet() {
+  const sheet = document.getElementById("sheet");
+  sheet.replaceChildren();
+  if (!lyrics || !lyrics.ok) {
+    const p = document.createElement("p");
+    p.className = "plain";
+    p.textContent = "No lyrics for this song.";
+    sheet.appendChild(p);
+    return;
+  }
+  if (lyrics.lines && lyrics.lines.length) {
+    for (const row of lyrics.lines) {
+      const p = document.createElement("p");
+      p.setAttribute("data-at", String(row.at_ms));
+      p.textContent = row.text;
+      const src = lyrics.source_ms || 0;
+      const dur = now && now.duration_ms || 0;
+      const scale = src > 1000 && dur > 1000 ? dur / src : 1;
+      p.onclick = () => { follow = true; seekTo(row.at_ms * scale / 1000); };
+      sheet.appendChild(p);
+    }
+    paintLyrics();
+    return;
+  }
+  const p = document.createElement("p");
+  p.className = "plain";
+  p.textContent = lyrics.plain || "No lyrics for this song.";
+  sheet.appendChild(p);
+}
+async function refreshNow() {
+  try {
+    const r = await fetch("/api/now", {cache: "no-store"});
+    now = await r.json();
+    nowAt = performance.now();
+  } catch (e) {
+    now = {ok: false, title: "No link to the PC"};
+  }
+  const key = now && now.ok ? now.title + "|" + now.artists + "|" + now.duration_ms : "";
+  if (key && key !== lyricsFor) {
+    lyricsFor = key;
+    lyrics = null;
+    fetch("/api/lyrics", {cache: "no-store"}).then(r => r.json()).then((body) => {
+      if (lyricsFor === key) { lyrics = body; if (document.body.classList.contains("words")) renderSheet(); paintLyrics(); }
+    }).catch(() => {});
+  }
+  paintNow();
+  const buttons = current().buttons;
+  for (const [i, b] of buttons.entries()) {
+    const el = grid.children[i];
+    if (!el) continue;
+    fillButton(el, b);
+    el.classList.toggle("on", lit(b));
+  }
+}
+async function refreshPad() {
+  const r = await fetch("/api/pad", {cache: "no-store"});
+  const next = await r.json();
+  const changed = JSON.stringify(next.pages) !== JSON.stringify(pad.pages);
+  pad = next;
+  if (page >= (pad.pages || []).length) page = 0;
+  if (changed || !grid.children.length) paintButtons();
+}
+function ratioFromEvent(ev) {
+  const rect = seek.getBoundingClientRect();
+  const x = (ev.clientX == null ? ev.touches[0].clientX : ev.clientX) - rect.left;
+  return Math.min(1, Math.max(0, x / rect.width));
+}
+function previewSeek(ev) {
+  if (!now || !now.ok || !now.duration_ms) return;
+  dragMs = ratioFromEvent(ev) * now.duration_ms;
+  paintNow();
+}
+async function seekTo(seconds) {
+  dragging = false;
+  seek.classList.remove("drag");
+  try {
+    await fetch("/api/seek", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({seconds: Math.round(seconds)})});
+  } catch (e) {}
+  refreshNow();
+}
+seek.addEventListener("pointerdown", (ev) => {
+  if (!now || !now.ok) return;
+  dragging = true;
+  seek.classList.add("drag");
+  seek.setPointerCapture(ev.pointerId);
+  previewSeek(ev);
+});
+seek.addEventListener("pointermove", (ev) => { if (dragging) previewSeek(ev); });
+seek.addEventListener("pointerup", (ev) => {
+  if (!dragging) return;
+  const seconds = (now && now.duration_ms) ? ratioFromEvent(ev) * now.duration_ms / 1000 : 0;
+  seekTo(seconds);
+});
+seek.addEventListener("pointercancel", () => { dragging = false; seek.classList.remove("drag"); });
+document.getElementById("lyrics-open").onclick = () => { follow = true; showLyrics(true); };
+document.getElementById("lyrics-close").onclick = () => showLyrics(false);
+document.getElementById("line").onclick = () => { follow = true; showLyrics(true); };
+document.getElementById("lyrics-follow").onclick = () => { follow = true; followedAt = ""; paintLyrics(); };
+let sheetY = 0;
+document.getElementById("sheet").addEventListener("pointerdown", (ev) => { sheetY = ev.clientY; });
+document.getElementById("sheet").addEventListener("pointermove", (ev) => {
+  if (Math.abs(ev.clientY - sheetY) > 16) follow = false;
+});
+let sx = 0;
+grid.addEventListener("touchstart", (e) => { sx = e.changedTouches[0].clientX; }, {passive: true});
+grid.addEventListener("touchend", (e) => {
+  if (e.target !== grid) return;
+  const dx = e.changedTouches[0].clientX - sx;
+  if (Math.abs(dx) < 70 || (pad.pages || []).length < 2) return;
+  page = (page + (dx < 0 ? 1 : -1) + pad.pages.length) % pad.pages.length;
+  paintButtons();
+});
+refreshPad().then(refreshNow);
+setInterval(refreshNow, 1000);
+setInterval(paintNow, 250);
+setInterval(refreshPad, 2000);
+</script>
+</body>
+</html>

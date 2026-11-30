@@ -1,0 +1,16 @@
+Echo Show 5 2nd gen (2021), cronos, serial G091MK08227501W2, model sticker C76N8S.
+USB while stock: 1949:01e1.
+
+Resale path (amonet 2.0.2, maintainer guide 2026-11-22):
+1. Boot TWRP: unplug power, hold Volume Up only, plug power back in.
+2. Factory reset in TWRP (Wipe, swipe Factory Reset).
+3. Install this file after renaming .bin to .zip:
+   update-kindle-cronos-NS65751_user_8851.bin
+   Fire OS 6575.1 (NS65751/8851), md5 c74cecfa1cab245fa64ddf4d92350c19
+   Source: Amazon CDN via ftvdb record for com.amazon.cronos.android.os
+4. Reboot. First Fire OS boot is slow.
+
+Never flash preloader, lk, or tz by hand. That is a permanent brick on this chip.
+Lineage zip is cronos-only: lineage-18.1-20261101-UNOFFICIAL-cronos.zip
+sha256 45f5464ca6ec8b518a66d916de87d8865b73f03c77a487d21155cadcdfe9fa22
+Unlock package: amonet-cronos-v2.0.2 (XDA attachment, archived 2026-11-07).
