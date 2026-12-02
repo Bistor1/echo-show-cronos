@@ -3,80 +3,384 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spotifast</title>
+<title>Spotifast Dashboard</title>
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --bg-base: #09090b;
+    --bg-surface: #18181b;
+    --bg-elevated: #27272a;
+    --bg-active: #3f3f46;
+    --accent: #1DB954;
+    --accent-hover: #1ED760;
+    --accent-text: #191414;
+    --text-main: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --border: #27272a;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #101010; color: #f4f4f4;
-    font: 600 18px/1.15 system-ui, sans-serif; overflow: hidden; touch-action: pan-y; }
-  body { display: flex; flex-direction: column; padding: 8px; gap: 6px; }
-  .now { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
-  .side { display: flex; flex-direction: column; gap: 6px; }
-  .art { width: 64px; height: 64px; border-radius: 8px; background: #242424 center/cover no-repeat; }
-  .mini { min-height: 28px; border-radius: 8px; background: #1a1a1a; color: #1db954;
-    font-size: 10px; padding: 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .meta { min-width: 0; }
-  .title { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sub { margin-top: 2px; color: #a3a3a3; font-size: 13px; font-weight: 500;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .seek { position: relative; height: 36px; margin-top: 4px; touch-action: none; cursor: pointer; }
-  .seek .track { position: absolute; left: 0; right: 0; top: 15px; height: 8px; border-radius: 8px; background: #2c2c2c; }
-  .seek .track > i { display: block; height: 100%; width: 0; background: #1db954; border-radius: 8px; }
-  .seek.drag .track > i { background: #fff; }
-  .time { display: flex; justify-content: space-between; align-items: center; color: #777; font-size: 11px; font-weight: 500; }
-  .time button { background: transparent; color: #1db954; font-size: 13px; padding: 0; min-height: 0; }
-  .line { margin-top: 2px; color: #ddd; font-size: 14px; font-weight: 600; min-height: 18px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  nav { display: flex; gap: 6px; }
-  nav button, .back { flex: 1; min-height: 32px; border-radius: 999px; background: #1a1a1a;
-    color: #aaa; font-size: 13px; }
-  nav button.on, .back { background: #1db954; color: #06210f; }
-  nav:empty, nav.solo, body.words nav { display: none; }
-  main { flex: 1; display: grid; gap: 8px; min-height: 0; grid-auto-rows: 1fr; grid-auto-flow: dense; }
-  body.words main { display: none; }
-  main button, .lyrics button, .time button, .back { border: 0; font: inherit; }
-  main button { border-radius: 14px; background: #242424; color: inherit; min-height: 0; font-size: 16px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-  main button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2;
-    stroke-linecap: round; stroke-linejoin: round; }
-  main button.big { font-size: 22px; }
-  main button:active { background: #f2f2f2; color: #111; }
-  main button.on { background: #1db954; color: #06210f; }
-  main button.bad { background: #6b2a2a; }
-  .lyrics { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 6px; }
-  .lyrics .bar { display: flex; gap: 6px; }
-  .lyrics .bar .back { flex: 1; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg-base);
+    color: var(--text-main);
+    font: 600 16px/1.2 system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+    position: relative;
+  }
+
+  /* Now Playing Header Card with Buried Extras */
+  .now {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .art {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated) center/cover no-repeat;
+  }
+
+  .meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-main); }
+  .sub { color: var(--text-muted); font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .seek {
+    position: relative;
+    height: 24px;
+    margin-top: 4px;
+    touch-action: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+
+  .seek .track {
+    width: 100%;
+    height: 6px;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .seek .track > i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    border-radius: 6px;
+    transition: width 0.1s linear;
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* The Absurdly Placed Hidden Controls Bar */
+  .hidden-nook {
+    display: flex;
+    gap: 6px;
+    margin-top: 2px;
+    align-items: center;
+  }
+  .hidden-nook button {
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    border: 0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .hidden-nook button:hover { color: var(--text-main); background: var(--bg-active); }
+
+  /* Navigation Bar for Pages Only */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--bg-surface);
+    padding: 6px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+
+  nav {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    overflow-x: auto;
+  }
+
+  nav button {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    border: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  nav button.on {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .nook { display: flex; gap: 6px; flex: 0 0 auto; }
+  .nook button {
+    min-height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .nook button.on { background: var(--accent); color: var(--accent-text); }
+  .nook button.call { background: #5865F2; color: #fff; }
+
+  body.quiet .now { display: none; }
+  body.call-open:not(.quiet) .now { padding: 8px 12px; grid-template-columns: 40px 1fr; }
+  body.call-open .now .seek, body.call-open .now .time-row { display: none; }
+  body.call-open .art { width: 40px; height: 40px; }
+
+  .call, .notes, .audio-panel {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+  }
+  body.call-open .call, body.notes-open .notes, body.audio-open .audio-panel { display: flex; }
+  .call .head { display: flex; align-items: baseline; gap: 8px; }
+  .call .head b { font-size: 20px; }
+  .call .head span, .call .reason { color: var(--text-muted); font-size: 13px; font-weight: 500; }
+  .call .who { display: flex; gap: 14px; overflow-x: auto; }
+  .call .person { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; }
+  .call .person i {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 3px solid #3f3f46;
+    display: flex; align-items: center; justify-content: center;
+    font-style: normal;
+  }
+  .call .person.talk i { border-color: var(--accent); }
+  .call .person span { font-size: 12px; color: var(--text-muted); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .call .controls { display: flex; gap: 8px; }
+  .call .controls button {
+    flex: 1; min-height: 64px; border-radius: var(--radius-md); border: 0;
+    background: var(--bg-elevated); color: var(--text-main); font: inherit; font-weight: 700;
+  }
+  .call .controls button.on { background: #5865F2; color: #fff; }
+  .call .controls button.leave { background: #3f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+  .notes .sheet, .audio-panel .sheet { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+  .notes button, .audio-panel button {
+    min-height: 48px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--bg-elevated); color: var(--text-main); font: inherit; text-align: left; padding: 8px 12px;
+  }
+  .audio-panel button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+  /* Main Action Grid */
+  main {
+    flex: 1;
+    display: grid;
+    gap: 10px;
+    min-height: 0;
+    grid-auto-rows: 1fr;
+    grid-auto-flow: dense;
+  }
+
+  body.words main, body.audio-open main, body.notes-open main, body.call-open main { display: none; }
+
+  main button {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    min-height: 56px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  main button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  main button:active { background: var(--bg-active); transform: scale(0.98); }
+  main button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  main button.bad { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; }
+
+  /* Lyrics Overlay */
+  .lyrics {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .lyrics .bar { display: flex; gap: 8px; }
+  .lyrics .bar button { flex: 1; min-height: 44px; border-radius: var(--radius-sm); background: var(--bg-elevated); color: var(--text-main); border: 0; font: inherit; cursor: pointer; }
+  .lyrics .sheet { flex: 1; overflow: auto; min-height: 0; padding: 8px; display: flex; flex-direction: column; gap: 12px; }
+  .lyrics p { margin: 0; color: var(--text-muted); font-size: 18px; font-weight: 600; transition: color 0.2s; }
+  .lyrics p.on { color: var(--text-main); font-size: 22px; }
   body.words .lyrics { display: flex; }
-  .lyrics .sheet { flex: 1; overflow: auto; min-height: 0; padding: 4px 8px 12px; }
-  .lyrics p { margin: 0 0 10px; color: #777; font-size: 16px; font-weight: 600; }
-  .lyrics p.on { color: #fff; font-size: 20px; }
-  .lyrics p.plain { color: #ccc; white-space: pre-wrap; }
+  body.words .now, body.words .tabs, body.words main { display: none; }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    left: 12px; right: 12px; top: 12px;
+    z-index: 20;
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font: inherit;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  }
+  .toast[hidden] { display: none; }
+  .toast b { display: block; font-size: 13px; color: var(--accent); margin-bottom: 2px; }
+
+  /* Idle Screensaver */
+  #idle {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: #000;
+    color: #27272a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 72px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  #idle[hidden] { display: none; }
 </style>
 </head>
 <body>
-  <section class="now">
-    <div class="side">
-      <div class="art" id="art"></div>
-      <button type="button" id="lyrics-open" class="mini">Lyrics</button>
-    </div>
+
+  <section class="now" id="now-card">
+    <div class="art" id="art"></div>
     <div class="meta">
       <div class="title" id="title">Spotifast</div>
-      <div class="sub" id="sub"></div>
-      <div class="seek" id="seek"><div class="track"><i id="fill"></i></div></div>
-      <div class="time"><span id="time"></span></div>
-      <div class="line" id="line"></div>
+      <div class="sub" id="sub">Connecting to PC...</div>
+      <div class="seek" id="seek">
+        <div class="track"><i id="fill"></i></div>
+      </div>
+      <div class="time-row">
+        <span id="current-time">0:00</span>
+        <span id="total-time">0:00</span>
+      </div>
     </div>
   </section>
-  <nav id="pages"></nav>
+
+  <div class="tabs">
+    <nav id="pages"></nav>
+    <div class="nook">
+      <button type="button" id="line-btn">Lyrics</button>
+      <button type="button" id="notes-open">Notes</button>
+      <button type="button" id="audio-open">Audio</button>
+      <button type="button" id="call-open" hidden>Call</button>
+    </div>
+  </div>
+
   <main id="grid"></main>
+
+  <section class="call" id="call">
+    <div class="head"><b id="call-name">Discord</b><span id="call-time"></span></div>
+    <div class="who" id="call-people"></div>
+    <div class="reason" id="call-reason"></div>
+    <div class="controls" id="call-controls">
+      <button type="button" id="call-mute">Mute</button>
+      <button type="button" id="call-deaf">Deafen</button>
+      <button type="button" id="call-leave" class="leave">Leave</button>
+    </div>
+  </section>
+
+  <section class="notes" id="notes">
+    <div class="sheet" id="note-list"></div>
+    <button type="button" id="notes-clear">Clear</button>
+  </section>
+
+  <section class="audio-panel" id="audio">
+    <div class="sheet" id="audio-list"></div>
+  </section>
+
   <section class="lyrics" id="lyrics">
     <div class="bar">
-      <button class="back" type="button" id="lyrics-close">Back</button>
-      <button class="back" type="button" id="lyrics-follow">Follow</button>
+      <button type="button" id="lyrics-close">Close Lyrics</button>
+      <button type="button" id="lyrics-follow">Auto-Scroll</button>
     </div>
     <div class="sheet" id="sheet"></div>
   </section>
+
+  <button type="button" id="toast" class="toast" hidden></button>
+
+  <audio id="show-speaker" hidden></audio>
+  <div id="idle" hidden><div id="clock"></div></div>
+
 <script>
+const TOKEN = "{{TOKEN}}";
+const CATALOG = {{CATALOG}};
 const grid = document.getElementById("grid");
 const tabs = document.getElementById("pages");
 const seek = document.getElementById("seek");
@@ -87,19 +391,23 @@ let now = null;
 let nowAt = 0;
 let dragging = false;
 let dragMs = 0;
-let lyrics = null;
-let lyricsFor = "";
-let follow = true;
-let followedAt = "";
+
+function api(url, opts) {
+  opts = opts || {};
+  const headers = Object.assign({"X-Echo-Token": TOKEN}, opts.headers || {});
+  return fetch(url, Object.assign({}, opts, {headers: headers, cache: "no-store"}));
+}
 
 function clock(ms) {
   if (!ms || ms < 0) return "0:00";
   const s = Math.floor(ms / 1000);
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
+
 function current() {
   return (pad.pages || [])[page] || {columns: 4, buttons: []};
 }
+
 function position() {
   if (dragging) return dragMs;
   if (!now || !now.ok) return 0;
@@ -107,33 +415,12 @@ function position() {
   if (now.state === "playing") pos += performance.now() - nowAt;
   return pos;
 }
-const ICONS = {
-  "vol-down": ["M11 5 6 9H3v6h3l5 4V5z", "M15.5 9.5a3.5 3.5 0 0 1 0 5"],
-  "vol-up": ["M11 5 6 9H3v6h3l5 4V5z", "M16 8a5 5 0 0 1 0 8", "M19 5a8 8 0 0 1 0 14"],
-  "mute": ["M11 5 6 9H3v6h3l5 4V5z", "M16 10l5 5", "M21 10l-5 5"],
-  "unmute": ["M11 5 6 9H3v6h3l5 4V5z", "M16 8a5 5 0 0 1 0 8"],
-  "mic": ["M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z", "M5 11a7 7 0 0 0 14 0", "M12 18v3"],
-  "mic-off": ["M9 5a3 3 0 0 1 6 0v5", "M5 11a7 7 0 0 0 11 5", "M12 18v3", "M4 4l16 16"],
-  "music": ["M9 18V6l12-2v12", "M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
-  "chat": ["M5 6h14v9H8l-3 3V6z"],
-  "globe": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M3 12h18", "M12 3c2.5 3 2.5 15 0 18", "M12 3c-2.5 3-2.5 15 0 18"],
-  "folder": ["M3 7h6l2 2h10v9H3V7z"],
-  "game": ["M6 10h12a4 4 0 0 1 4 4v1a3 3 0 0 1-3 3h-1l-2-2H8l-2 2H5a3 3 0 0 1-3-3v-1a4 4 0 0 1 4-4z", "M8 14v3", "M6.5 15.5h3"],
-  "spark": ["M12 3l1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3z"],
-  "play": ["M8 5v14l11-7L8 5z"],
-  "prev": ["M6 6v12", "M18 6 8 12l10 6V6z"],
-  "next": ["M18 6v12", "M6 6l10 6-10 6V6z"],
-  "heart": ["M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"],
-  "shuffle": ["M4 7h3l10 10h3", "M14 7h6v4", "M4 17h3l4-4"],
-  "repeat": ["M17 2l3 3-3 3", "M4 12a6 6 0 0 1 6-6h10", "M7 22l-3-3 3-3", "M20 12a6 6 0 0 1-6 6H4"],
-  "window": ["M4 5h16v14H4V5z", "M4 9h16"]
-};
+
 function iconSvg(name) {
-  const paths = ICONS[name];
+  const paths = (CATALOG.icons || {})[name];
   if (!paths) return null;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
   paths.forEach((d) => {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", d);
@@ -141,243 +428,480 @@ function iconSvg(name) {
   });
   return svg;
 }
+
+function iconName(b) {
+  if (b.op === "play-pause") return now && now.ok && now.state === "playing" ? "pause" : "play";
+  if (b.icon) return b.icon;
+  const actions = CATALOG.actions || [];
+  const byOp = actions.find((a) => a.op && a.op === b.op);
+  if (byOp && byOp.icon) return byOp.icon;
+  const tail = (b.cmd || "").split(" ").pop();
+  const byCmd = actions.find((a) => a.cmd && (a.cmd === b.cmd || a.cmd.endsWith(" " + tail)));
+  return (byCmd && byCmd.icon) || "";
+}
+
 function labelFor(b) {
-  if (!now || !now.ok) return b.label;
-  if (b.op === "play-pause") return now.state === "playing" ? "Pause" : "Play";
-  if (b.op === "shuffle") return now.shuffle ? "Shuffle on" : "Shuffle";
-  if (b.op === "repeat") return now.repeat && now.repeat !== "off" ? "Repeat " + now.repeat : "Repeat";
-  if (b.op === "like") return now.saved ? "Liked" : "Like";
+  if (b.op === "play-pause" && now && now.ok) return now.state === "playing" ? "Pause" : "Play";
+  if (b.op === "shuffle" && now && now.ok) return now.shuffle ? "Shuffle On" : "Shuffle";
+  if (b.op === "repeat" && now && now.ok) return now.repeat && now.repeat !== "off" ? "Repeat " + now.repeat : "Repeat";
+  if (b.op === "like" && now && now.ok) return now.saved ? "Liked" : "Like";
+  if ((b.op === "volume-down" || b.op === "volume-up") && now && now.ok && now.volume != null) return b.label + " " + now.volume + "%";
   return b.label;
 }
+
 function fillButton(el, b) {
+  const name = iconName(b) || "";
+  const text = labelFor(b);
+  if (el.dataset.icon === name && el.dataset.label === text) return;
+  el.dataset.icon = name;
+  el.dataset.label = text;
   el.replaceChildren();
-  const icon = iconSvg(b.icon);
+  const icon = iconSvg(name);
   if (icon) el.appendChild(icon);
   const cap = document.createElement("span");
-  cap.textContent = labelFor(b);
+  cap.textContent = text;
   el.appendChild(cap);
 }
+
 function lit(b) {
   return !!(now && now.ok && ((b.op === "shuffle" && now.shuffle) || (b.op === "like" && now.saved) || (b.op === "repeat" && now.repeat && now.repeat !== "off")));
 }
-function activeLine(ms) {
-  const lines = (lyrics && lyrics.lines) || [];
-  if (!lines.length) return null;
-  const src = lyrics.source_ms || 0;
-  const dur = now && now.duration_ms || 0;
-  const scale = src > 1000 && dur > 1000 ? dur / src : 1;
-  let hit = null;
-  for (const line of lines) if (line.at_ms * scale <= ms + 300) hit = line;
-  if (!hit) return null;
-  const at = hit.at_ms * scale;
-  const later = lines.find((line) => line.at_ms * scale > at + 200);
-  const until = later ? later.at_ms * scale : at + 9000;
-  if (ms > until + 1200) return null;
-  return hit;
-}
-function paintLyrics() {
-  const line = document.getElementById("line");
-  const hit = activeLine(position());
-  line.textContent = hit ? hit.text : "";
-  document.getElementById("lyrics-open").textContent = hit ? hit.text : "Lyrics";
-  if (!document.body.classList.contains("words")) return;
-  const sheet = document.getElementById("sheet");
-  const nodes = sheet.querySelectorAll("p[data-at]");
-  let current = null;
-  nodes.forEach((el) => {
-    const on = hit && el.getAttribute("data-at") === String(hit.at_ms);
-    el.classList.toggle("on", on);
-    if (on) current = el;
-  });
-  if (follow && current) {
-    const id = current.getAttribute("data-at");
-    if (id !== followedAt) {
-      followedAt = id;
-      const top = current.offsetTop - sheet.clientHeight / 2 + current.offsetHeight / 2;
-      sheet.scrollTop = Math.max(0, top);
-    }
-  }
-}
+
 function paintNow() {
-  const title = document.getElementById("title");
-  const sub = document.getElementById("sub");
+  document.body.classList.toggle("quiet", !(now && now.ok && now.state === "playing"));
   const art = document.getElementById("art");
-  const time = document.getElementById("time");
   if (!now || !now.ok) {
-    title.textContent = now && now.title ? now.title : "Spotifast isn't running";
-    sub.textContent = "Open Spotifast on this PC";
-    art.style.backgroundImage = "";
-    if (!dragging) fill.style.width = "0";
-    time.textContent = "";
-    document.getElementById("line").textContent = "";
+    document.getElementById("title").textContent = "Spotifast Offline";
+    document.getElementById("sub").textContent = "Open Spotifast on your PC";
+    if (art.style.backgroundImage) art.style.backgroundImage = "";
+    fill.style.width = "0";
+    document.getElementById("current-time").textContent = "0:00";
+    document.getElementById("total-time").textContent = "0:00";
     return;
   }
-  title.textContent = now.title || "Nothing playing";
-  sub.textContent = [now.artists, now.album].filter(Boolean).join(" · ");
-  art.style.backgroundImage = now.art ? "url(" + now.art + ")" : "";
+  document.getElementById("title").textContent = now.title || "Nothing playing";
+  document.getElementById("sub").textContent = [now.artists, now.album].filter(Boolean).join(" · ");
+  const image = now.art ? "url(" + now.art + ")" : "";
+  if (art.style.backgroundImage !== image) art.style.backgroundImage = image;
+
   const pos = position();
   const dur = now.duration_ms || 0;
-  fill.style.width = dur ? Math.min(100, (pos / dur) * 100) + "%" : "0";
-  time.textContent = clock(pos) + " / " + clock(dur);
-  paintLyrics();
+  const width = dur ? Math.min(100, (pos / dur) * 100) + "%" : "0";
+  fill.style.width = width;
+  document.getElementById("current-time").textContent = clock(pos);
+  document.getElementById("total-time").textContent = clock(dur);
 }
+
 function paintButtons() {
   const cur = current();
   grid.style.gridTemplateColumns = "repeat(" + (cur.columns || 4) + ", 1fr)";
   grid.replaceChildren();
   tabs.replaceChildren();
-  tabs.classList.toggle("solo", (pad.pages || []).length < 2);
+
   (pad.pages || []).forEach((p, i) => {
     const tab = document.createElement("button");
     tab.type = "button";
     tab.textContent = p.name || ("Page " + (i + 1));
     tab.classList.toggle("on", i === page);
-    tab.onclick = () => { page = i; paintButtons(); };
+    tab.onclick = () => {
+      page = i;
+      closePanels();
+      paintButtons();
+    };
     tabs.appendChild(tab);
   });
+
   for (const b of cur.buttons) {
     const el = document.createElement("button");
     const w = Math.min(cur.columns || 4, b.w || 1);
     const h = b.h || 1;
     el.style.gridColumn = "span " + w;
     el.style.gridRow = "span " + h;
-    el.classList.toggle("big", w > 1 || h > 1);
     fillButton(el, b);
     el.classList.toggle("on", lit(b));
+
     el.onclick = async () => {
       el.classList.add("on");
-      try {
-        const r = await fetch("/press/" + encodeURIComponent(b.id), {method: "POST"});
-        if (!r.ok) el.classList.add("bad");
-      } catch (e) {
-        el.classList.add("bad");
+      if (b.op === "play-pause" && now && now.ok) {
+        now.state = now.state === "playing" ? "paused" : "playing";
+        fillButton(el, b);
       }
-      setTimeout(() => { el.classList.remove("on", "bad"); paintButtons(); }, 160);
+      await api("/press/" + encodeURIComponent(b.id), {method: "POST"}).catch(() => el.classList.add("bad"));
+      setTimeout(() => {
+        el.classList.remove("bad");
+        el.classList.toggle("on", lit(b));
+      }, 150);
       refreshNow();
     };
     grid.appendChild(el);
   }
 }
-function showLyrics(open) {
-  document.body.classList.toggle("words", open);
-  if (open) { followedAt = ""; renderSheet(); }
-}
-function renderSheet() {
-  const sheet = document.getElementById("sheet");
-  sheet.replaceChildren();
-  if (!lyrics || !lyrics.ok) {
-    const p = document.createElement("p");
-    p.className = "plain";
-    p.textContent = "No lyrics for this song.";
-    sheet.appendChild(p);
-    return;
-  }
-  if (lyrics.lines && lyrics.lines.length) {
-    for (const row of lyrics.lines) {
-      const p = document.createElement("p");
-      p.setAttribute("data-at", String(row.at_ms));
-      p.textContent = row.text;
-      const src = lyrics.source_ms || 0;
-      const dur = now && now.duration_ms || 0;
-      const scale = src > 1000 && dur > 1000 ? dur / src : 1;
-      p.onclick = () => { follow = true; seekTo(row.at_ms * scale / 1000); };
-      sheet.appendChild(p);
-    }
-    paintLyrics();
-    return;
-  }
-  const p = document.createElement("p");
-  p.className = "plain";
-  p.textContent = lyrics.plain || "No lyrics for this song.";
-  sheet.appendChild(p);
-}
+
 async function refreshNow() {
   try {
-    const r = await fetch("/api/now", {cache: "no-store"});
+    const r = await api("/api/now");
     now = await r.json();
     nowAt = performance.now();
   } catch (e) {
-    now = {ok: false, title: "No link to the PC"};
-  }
-  const key = now && now.ok ? now.title + "|" + now.artists + "|" + now.duration_ms : "";
-  if (key && key !== lyricsFor) {
-    lyricsFor = key;
-    lyrics = null;
-    fetch("/api/lyrics", {cache: "no-store"}).then(r => r.json()).then((body) => {
-      if (lyricsFor === key) { lyrics = body; if (document.body.classList.contains("words")) renderSheet(); paintLyrics(); }
-    }).catch(() => {});
+    now = {ok: false};
   }
   paintNow();
-  const buttons = current().buttons;
-  for (const [i, b] of buttons.entries()) {
-    const el = grid.children[i];
-    if (!el) continue;
+  paintState();
+}
+
+function paintState() {
+  const buttons = current().buttons || [];
+  grid.querySelectorAll("button").forEach((el, i) => {
+    const b = buttons[i];
+    if (!b) return;
     fillButton(el, b);
-    el.classList.toggle("on", lit(b));
-  }
+    if (!el.classList.contains("bad")) el.classList.toggle("on", lit(b));
+  });
 }
+
 async function refreshPad() {
-  const r = await fetch("/api/pad", {cache: "no-store"});
-  const next = await r.json();
-  const changed = JSON.stringify(next.pages) !== JSON.stringify(pad.pages);
-  pad = next;
-  if (page >= (pad.pages || []).length) page = 0;
-  if (changed || !grid.children.length) paintButtons();
-}
-function ratioFromEvent(ev) {
-  const rect = seek.getBoundingClientRect();
-  const x = (ev.clientX == null ? ev.touches[0].clientX : ev.clientX) - rect.left;
-  return Math.min(1, Math.max(0, x / rect.width));
-}
-function previewSeek(ev) {
-  if (!now || !now.ok || !now.duration_ms) return;
-  dragMs = ratioFromEvent(ev) * now.duration_ms;
-  paintNow();
-}
-async function seekTo(seconds) {
-  dragging = false;
-  seek.classList.remove("drag");
   try {
-    await fetch("/api/seek", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({seconds: Math.round(seconds)})});
+    const r = await api("/api/pad");
+    if (!r.ok) return;
+    pad = await r.json();
+    if (page >= (pad.pages || []).length) page = 0;
+    paintButtons();
   } catch (e) {}
-  refreshNow();
 }
-seek.addEventListener("pointerdown", (ev) => {
-  if (!now || !now.ok) return;
-  dragging = true;
-  seek.classList.add("drag");
-  seek.setPointerCapture(ev.pointerId);
-  previewSeek(ev);
-});
-seek.addEventListener("pointermove", (ev) => { if (dragging) previewSeek(ev); });
-seek.addEventListener("pointerup", (ev) => {
-  if (!dragging) return;
-  const seconds = (now && now.duration_ms) ? ratioFromEvent(ev) * now.duration_ms / 1000 : 0;
-  seekTo(seconds);
-});
-seek.addEventListener("pointercancel", () => { dragging = false; seek.classList.remove("drag"); });
-document.getElementById("lyrics-open").onclick = () => { follow = true; showLyrics(true); };
-document.getElementById("lyrics-close").onclick = () => showLyrics(false);
-document.getElementById("line").onclick = () => { follow = true; showLyrics(true); };
-document.getElementById("lyrics-follow").onclick = () => { follow = true; followedAt = ""; paintLyrics(); };
-let sheetY = 0;
-document.getElementById("sheet").addEventListener("pointerdown", (ev) => { sheetY = ev.clientY; });
-document.getElementById("sheet").addEventListener("pointermove", (ev) => {
-  if (Math.abs(ev.clientY - sheetY) > 16) follow = false;
-});
-let sx = 0;
-grid.addEventListener("touchstart", (e) => { sx = e.changedTouches[0].clientX; }, {passive: true});
-grid.addEventListener("touchend", (e) => {
-  if (e.target !== grid) return;
-  const dx = e.changedTouches[0].clientX - sx;
-  if (Math.abs(dx) < 70 || (pad.pages || []).length < 2) return;
-  page = (page + (dx < 0 ? 1 : -1) + pad.pages.length) % pad.pages.length;
-  paintButtons();
-});
-refreshPad().then(refreshNow);
-setInterval(refreshNow, 1000);
-setInterval(paintNow, 250);
-setInterval(refreshPad, 2000);
+
+let call = null;
+let callAt = 0;
+let callDismissed = "";
+let callWasOn = false;
+
+function callKey(c) {
+  if (!c || !c.in_call) return "";
+  return (c.guild || "") + "|" + (c.channel || "");
+}
+
+function closePanels() {
+  if (call && call.in_call) callDismissed = callKey(call);
+  document.body.classList.remove("call-open", "notes-open", "audio-open");
+}
+
+function paintCallClock() {
+  const el = document.getElementById("call-time");
+  if (!call || !call.in_call) {
+    el.textContent = "";
+    return;
+  }
+  const s = Math.max(0, Math.floor((call.elapsed_s || 0) + (performance.now() - callAt) / 1000));
+  el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+function initials(name) {
+  const parts = (name || "?").split(/\s+/).filter(Boolean);
+  return ((parts[0] || "?").slice(0, 1) + (parts[1] ? parts[1].slice(0, 1) : "")).toUpperCase();
+}
+
+function paintCall() {
+  const btn = document.getElementById("call-open");
+  const on = !!(call && call.in_call);
+  const needs = !!(call && call.needs_auth);
+  const key = callKey(call);
+  if (on && key && key !== callDismissed && !document.body.classList.contains("call-open") && !document.body.classList.contains("words")) {
+    document.body.classList.remove("notes-open", "audio-open");
+    document.body.classList.add("call-open");
+  }
+  if (!on && callWasOn) {
+    document.body.classList.remove("call-open");
+    callDismissed = "";
+  }
+  callWasOn = on;
+  btn.hidden = !on && !needs;
+  btn.textContent = on ? "Call" : "Discord";
+  btn.classList.toggle("call", on || document.body.classList.contains("call-open"));
+  const name = document.getElementById("call-name");
+  const people = document.getElementById("call-people");
+  const reason = document.getElementById("call-reason");
+  const controls = document.getElementById("call-controls");
+  if (needs && !on) {
+    name.textContent = "Discord";
+    people.replaceChildren();
+    reason.textContent = (call && call.reason) || "Approve Discord once. The prompt says Streamkit Overlay.";
+    controls.replaceChildren();
+    const approve = document.createElement("button");
+    approve.type = "button";
+    approve.textContent = "Approve";
+    approve.onclick = () => callOp("auth");
+    controls.appendChild(approve);
+    paintCallClock();
+    return;
+  }
+  if (!controls.querySelector("#call-mute")) {
+    controls.replaceChildren(
+      makeControl("call-mute", "Mute", "mute"),
+      makeControl("call-deaf", "Deafen", "deafen"),
+      makeControl("call-leave", "Leave", "leave")
+    );
+  }
+  name.textContent = (call && (call.channel || call.guild)) || "Voice";
+  reason.textContent = (call && call.reason) || "";
+  const mute = document.getElementById("call-mute");
+  const deaf = document.getElementById("call-deaf");
+  const leave = document.getElementById("call-leave");
+  if (mute) mute.classList.toggle("on", !!(call && call.mute));
+  if (deaf) deaf.classList.toggle("on", !!(call && call.deaf));
+  if (leave) leave.disabled = !(call && call.leave);
+  people.replaceChildren();
+  const rows = (call && call.members) || [];
+  const shown = rows.slice(0, 4);
+  for (const m of shown) {
+    const person = document.createElement("div");
+    person.className = "person" + (m.speaking ? " talk" : "");
+    const bubble = document.createElement("i");
+    bubble.textContent = initials(m.self ? "You" : m.name);
+    const label = document.createElement("span");
+    label.textContent = m.self ? "You" : (m.name || "");
+    person.appendChild(bubble);
+    person.appendChild(label);
+    people.appendChild(person);
+  }
+  if (rows.length > shown.length) {
+    const more = document.createElement("div");
+    more.className = "person";
+    const bubble = document.createElement("i");
+    bubble.textContent = "+" + (rows.length - shown.length);
+    more.appendChild(bubble);
+    people.appendChild(more);
+  }
+  paintCallClock();
+}
+
+function makeControl(id, label, op) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = id;
+  button.textContent = label;
+  if (op === "leave") button.className = "leave";
+  button.onclick = () => callOp(op);
+  return button;
+}
+
+async function callOp(op) {
+  await api("/api/call", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({op: op})
+  }).catch(() => {});
+  refreshCall();
+}
+
+async function refreshCall() {
+  try {
+    const r = await api("/api/call");
+    call = await r.json();
+    callAt = performance.now();
+  } catch (e) {
+    call = {ok: false, in_call: false};
+  }
+  paintCall();
+}
+
+document.getElementById("call-open").onclick = () => {
+  const open = document.body.classList.contains("call-open");
+  document.body.classList.remove("notes-open", "audio-open", "words");
+  if (open) closePanels();
+  else {
+    callDismissed = "";
+    document.body.classList.add("call-open");
+  }
+  paintCall();
+};
+document.getElementById("call-mute").onclick = () => callOp("mute");
+document.getElementById("call-deaf").onclick = () => callOp("deafen");
+document.getElementById("call-leave").onclick = () => callOp("leave");
+
+document.getElementById("notes-open").onclick = async () => {
+  const open = document.body.classList.contains("notes-open");
+  closePanels();
+  document.body.classList.remove("words");
+  if (!open) {
+    document.body.classList.add("notes-open");
+    await paintNotes();
+  }
+};
+document.getElementById("notes-clear").onclick = async () => {
+  await api("/api/notify", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({all: true})
+  }).catch(() => {});
+  paintNotes();
+};
+async function paintNotes() {
+  const list = document.getElementById("note-list");
+  list.replaceChildren();
+  try {
+    const r = await api("/api/notify");
+    const data = await r.json();
+    const notes = data.notes || [];
+    if (!notes.length) {
+      const empty = document.createElement("div");
+      empty.className = "reason";
+      empty.textContent = "No notes";
+      list.appendChild(empty);
+      return;
+    }
+    for (const note of notes) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.textContent = [note.app, note.summary || note.body].filter(Boolean).join(" — ");
+      row.onclick = async () => {
+        await api("/api/notify", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({id: note.id})
+        }).catch(() => {});
+        paintNotes();
+      };
+      list.appendChild(row);
+    }
+  } catch (e) {}
+}
+
+document.getElementById("audio-open").onclick = async () => {
+  const open = document.body.classList.contains("audio-open");
+  closePanels();
+  document.body.classList.remove("words");
+  if (!open) {
+    document.body.classList.add("audio-open");
+    await paintAudio();
+  }
+};
+async function paintAudio() {
+  const list = document.getElementById("audio-list");
+  list.replaceChildren();
+  try {
+    const r = await api("/api/audio");
+    const data = await r.json();
+    const sinks = (data.sinks || []).slice().sort((a, b) => (b.pad === true) - (a.pad === true));
+    for (const sink of sinks) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.textContent = sink.pad ? "This Show" : sink.name;
+      row.classList.toggle("on", !!sink.default);
+      row.onclick = async () => {
+        await api("/api/audio", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({kind: "sink", id: sink.id})
+        }).catch(() => {});
+        paintAudio();
+      };
+      list.appendChild(row);
+    }
+  } catch (e) {}
+}
+
+document.getElementById("line-btn").onclick = () => {
+  closePanels();
+  document.body.classList.add("words");
+};
+document.getElementById("lyrics-close").onclick = () => { document.body.classList.remove("words"); };
+
+const IDLE_MS = 5 * 60 * 1000;
+const idleEl = document.getElementById("idle");
+const idleClock = document.getElementById("clock");
+let lastInput = performance.now();
+let idleOn = false;
+let nowTimer = 0;
+
+function poke() {
+  lastInput = performance.now();
+  if (!idleOn) return;
+  idleOn = false;
+  idleEl.hidden = true;
+  scheduleNow();
+}
+document.addEventListener("pointerdown", poke, {passive: true});
+
+function paintIdleClock() {
+  const d = new Date();
+  idleClock.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+function tickIdle() {
+  if (call && call.in_call) {
+    if (idleOn) {
+      idleOn = false;
+      idleEl.hidden = true;
+      scheduleNow();
+    }
+    paintCallClock();
+    return;
+  }
+  if (performance.now() - lastInput < IDLE_MS) return;
+  if (!idleOn) {
+    idleOn = true;
+    idleEl.hidden = false;
+    scheduleNow();
+  }
+  paintIdleClock();
+}
+
+function scheduleNow() {
+  clearTimeout(nowTimer);
+  nowTimer = setTimeout(async () => {
+    await refreshNow();
+    await refreshCall();
+    scheduleNow();
+  }, idleOn ? 20000 : 2000);
+}
+
+const toast = document.getElementById("toast");
+let shownNote = 0;
+
+function paintNote(note) {
+  toast.replaceChildren();
+  if (!note) {
+    toast.hidden = true;
+    shownNote = 0;
+    return;
+  }
+  const app = document.createElement("b");
+  app.textContent = note.app || "PC";
+  toast.appendChild(app);
+  const text = [note.summary, note.body].filter((part, i, all) => part && all.indexOf(part) === i).join(" — ");
+  toast.appendChild(document.createTextNode(text || note.app || "Notification"));
+  toast.hidden = false;
+  shownNote = note.id || 0;
+}
+
+async function refreshNotes() {
+  try {
+    const r = await api("/api/notify");
+    if (!r.ok) return;
+    const data = await r.json();
+    paintNote(data.banner || null);
+  } catch (e) {}
+}
+
+toast.onclick = async () => {
+  const id = shownNote;
+  if (!id) return;
+  toast.hidden = true;
+  shownNote = 0;
+  await api("/api/notify", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({id: id})
+  }).catch(() => {});
+  refreshNotes();
+};
+
+refreshPad().then(() => refreshNow());
+scheduleNow();
+refreshNotes();
+refreshCall();
+setInterval(tickIdle, 1000);
+setInterval(refreshNotes, 1000);
+setInterval(refreshPad, 10000);
 </script>
 </body>
 </html>

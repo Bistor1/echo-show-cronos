@@ -18,3 +18,4 @@ __pycache__/
 *credentials*
 *secret*
 *token*
+!macropad/token.example

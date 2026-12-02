@@ -40,7 +40,7 @@
         },
         {
           "id": "vol-down",
-          "label": "Vol \u2212",
+          "label": "Spotify −",
           "kind": "spotifast",
           "w": 1,
           "h": 1,
@@ -48,7 +48,7 @@
         },
         {
           "id": "vol-up",
-          "label": "Vol +",
+          "label": "Spotify +",
           "kind": "spotifast",
           "w": 1,
           "h": 1,
@@ -79,39 +79,39 @@
       "buttons": [
         {
           "id": "pc-vol-down",
-          "label": "Vol \u2212",
+          "label": "PC −",
           "kind": "command",
           "w": 1,
           "h": 1,
           "icon": "vol-down",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh vol-down"
+          "cmd": "{pc} vol-down"
         },
         {
           "id": "pc-vol-up",
-          "label": "Vol +",
+          "label": "PC +",
           "kind": "command",
           "w": 1,
           "h": 1,
           "icon": "vol-up",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh vol-up"
+          "cmd": "{pc} vol-up"
         },
         {
-          "id": "pc-mic-mute",
-          "label": "Mic mute",
+          "id": "pc-mute",
+          "label": "PC mute",
           "kind": "command",
           "w": 1,
           "h": 1,
-          "icon": "mic-off",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh mic-mute"
+          "icon": "mute",
+          "cmd": "{pc} mute-toggle"
         },
         {
-          "id": "pc-mic-unmute",
-          "label": "Mic on",
+          "id": "pc-mic",
+          "label": "Mic",
           "kind": "command",
           "w": 1,
           "h": 1,
           "icon": "mic",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh mic-unmute"
+          "cmd": "{pc} mic-toggle"
         },
         {
           "id": "pc-spotifast",
@@ -120,7 +120,7 @@
           "w": 1,
           "h": 1,
           "icon": "music",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch spotifast"
+          "cmd": "{pc} launch spotifast"
         },
         {
           "id": "pc-discord",
@@ -129,7 +129,7 @@
           "w": 1,
           "h": 1,
           "icon": "chat",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch com.discordapp.Discord"
+          "cmd": "{pc} launch com.discordapp.Discord"
         },
         {
           "id": "pc-helium",
@@ -138,7 +138,7 @@
           "w": 1,
           "h": 1,
           "icon": "globe",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch helium"
+          "cmd": "{pc} launch helium"
         },
         {
           "id": "pc-files",
@@ -147,7 +147,7 @@
           "w": 1,
           "h": 1,
           "icon": "folder",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch org.kde.dolphin"
+          "cmd": "{pc} launch org.kde.dolphin"
         },
         {
           "id": "pc-horizon",
@@ -156,7 +156,7 @@
           "w": 1,
           "h": 1,
           "icon": "game",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch horizon"
+          "cmd": "{pc} launch horizon"
         },
         {
           "id": "pc-hermes",
@@ -165,7 +165,7 @@
           "w": 1,
           "h": 1,
           "icon": "spark",
-          "cmd": "/mnt/Daten/home/eragon/echo-show-cronos/macropad/pc.sh launch hermes"
+          "cmd": "{pc} launch hermes"
         }
       ]
     }

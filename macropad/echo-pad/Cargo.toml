@@ -1,0 +1,13 @@
+[package]
+name = "echo-pad"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "echo-pad"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"

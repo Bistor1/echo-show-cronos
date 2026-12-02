@@ -1,0 +1,31 @@
+# Cargo build output. Incremental caches live under target/<profile>/incremental/.
+target/
+echo-pad/target/
+debug/
+
+# rustfmt backups. Not source.
+**/*.rs.bk
+
+# Installed binary from install.sh. Rebuild with cargo; do not commit it.
+bin/
+
+# Cargo.lock is intentionally not ignored. echo-pad is a binary, so the lockfile
+# belongs in git. Ignore Cargo.lock only for libraries.
+
+# Editor metadata. Do not ignore the project itself.
+.vscode/
+.idea/
+*.iml
+
+# This desk. Examples (device.env.example, pad.example.json) stay tracked.
+device.env
+.env
+.env.*
+token
+!token.example
+pad.json
+allow-shell
+lineage.hold
+discord.token
+boot/
+99-echo-pad.rules.generated

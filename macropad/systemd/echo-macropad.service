@@ -1,0 +1,15 @@
+[Unit]
+Description=Echo Show desk macropad
+After=default.target
+
+[Service]
+ExecStart=@ROOT@/bin/echo-pad
+WorkingDirectory=@ROOT@
+Environment=ECHO_PAD_ROOT=@ROOT@
+Environment=PATH=%h/.local/bin:/usr/local/sbin:/usr/sbin:/usr/local/bin:/usr/bin:/bin
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

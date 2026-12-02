@@ -1,2 +1,4 @@
-# Echo Show 5 2nd gen, Lineage with ADB. Starts the pad when this unit is plugged in.
-ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1949", ATTR{idProduct}=="0332", ATTR{serial}=="G091MK08227501W2", TAG+="systemd", ENV{SYSTEMD_USER_WANTS}="echo-macropad.service echo-macropad-attach.service"
+# Installed by install-udev.sh from the template in the pad directory.
+# udev must not run a script from a user-writable directory.
+# There is no unplug hook: attach.sh waits.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1949", ATTR{idProduct}=="0332", ATTR{serial}=="@SERIAL@", TAG+="systemd", TAG+="uaccess", GROUP="adbusers", MODE="0660", ENV{SYSTEMD_USER_WANTS}="echo-macropad.service echo-macropad-attach.service"

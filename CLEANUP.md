@@ -40,7 +40,7 @@ Device, confirmed:
 
 Laptop side was removed, then restored when the owner restarted the Show and asked for the pad back. Units, desktop files, the udev rule, and `macropad/` are installed again. Do not delete them unless asked. What was running at the earlier handoff:
 
-- `echo-macropad.service` — python3 `macropad/server.py`, localhost
+- `echo-macropad.service` — Rust `macropad/bin/echo-pad`, localhost
   `127.0.0.1:8765`. Started 17:44:45 CET, pid 411386.
 - `echo-macropad-attach.service` — `macropad/attach.sh`, started 17:29:45 CET,
   pid 404060. Waits for this serial, `adb reverse tcp:8765`, sets immersive,

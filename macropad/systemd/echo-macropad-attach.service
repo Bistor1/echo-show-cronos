@@ -1,0 +1,14 @@
+[Unit]
+Description=Open the desk pad on the Echo Show
+After=echo-macropad.service
+Wants=echo-macropad.service
+
+[Service]
+ExecStart=@ROOT@/attach.sh
+NoNewPrivileges=yes
+Restart=always
+RestartSec=2
+RestartPreventExitStatus=1
+
+[Install]
+WantedBy=default.target
